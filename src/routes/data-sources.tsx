@@ -56,6 +56,11 @@ function DataSourcesPage() {
             <td>你自行輸入，存在你的瀏覽器</td>
             <td>你按下「開始試算」時</td>
           </tr>
+          <tr>
+            <td>我的車庫（車輛、保養紀錄）</td>
+            <td>你自行輸入，存在你的瀏覽器</td>
+            <td>你新增或修改時立即儲存</td>
+          </tr>
           {latestArticle && (
             <tr>
               <td>專欄文章</td>

@@ -13,6 +13,7 @@ export const UPDATED = {
 } as const;
 
 export const FOOTER_LINKS = [
+  { to: "/garage", label: "我的車庫" },
   { to: "/guide", label: "使用手冊" },
   { to: "/articles", label: "專欄" },
   { to: "/data-sources", label: "資料來源與更新時間" },

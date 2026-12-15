@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   BellRing,
@@ -8,6 +8,7 @@ import {
   Fuel,
   Gauge,
   Receipt,
+  Warehouse,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import {
   GENERIC_ITEMS,
   ScheduleInputError,
   computeSchedule,
+  scheduleSummary,
   todayString,
   type LastService,
   type MaintenanceItem,
@@ -23,7 +25,11 @@ import {
   type ScheduleResult,
   type VehicleType,
 } from "@/lib/maintenance";
+import { Field, VehicleButton } from "@/components/form-fields";
+import { ScheduleList } from "@/components/schedule-list";
 import { SiteFooter, SiteHeader } from "@/components/site-layout";
+import { GarageInputError, addVehicle } from "@/lib/garage";
+import { newId, useGarage } from "@/lib/garage-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -320,7 +326,7 @@ function Index() {
         </form>
 
         <div ref={resultsRef} className="scroll-mt-4">
-          {results && <Results results={results} />}
+          {results && <Results results={results} form={form} />}
         </div>
 
         <section className="mt-12">
@@ -362,170 +368,72 @@ function Index() {
   );
 }
 
-function VehicleButton({
-  active,
-  onClick,
-  icon,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "flex h-14 items-center justify-center gap-2 rounded-xl border-2 text-base font-bold transition-colors",
-        active
-          ? "border-primary bg-primary text-primary-foreground"
-          : "border-border bg-background text-foreground hover:border-primary/50",
-      )}
-    >
-      {icon}
-      {label}
-    </button>
-  );
-}
+function Results({ results, form }: { results: ScheduleResult[]; form: FormState }) {
+  const { data, update } = useGarage();
+  const navigate = useNavigate();
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-function Field({
-  id,
-  label,
-  value,
-  onChange,
-  compact,
-  ...rest
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  compact?: boolean;
-} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "id">) {
-  return (
-    <div className="min-w-0">
-      <label
-        htmlFor={id}
-        className={cn("font-medium text-muted-foreground", compact ? "text-xs" : "text-sm")}
-      >
-        {label}
-      </label>
-      <input
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(
-          "mt-1 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-foreground outline-none [color-scheme:dark] focus:border-primary",
-          compact ? "h-10 text-sm" : "font-gauge h-12 text-lg",
-        )}
-        {...rest}
-      />
-    </div>
-  );
-}
-
-const STATUS_STYLE = {
-  overdue: {
-    label: "已到期",
-    badge: "bg-destructive text-destructive-foreground",
-    bar: "bg-destructive",
-  },
-  soon: { label: "快到了", badge: "bg-warning text-primary-foreground", bar: "bg-warning" },
-  ok: { label: "正常", badge: "bg-success/20 text-success", bar: "bg-success" },
-} as const;
-
-function Results({ results }: { results: ScheduleResult[] }) {
-  const overdue = results.filter((r) => r.status === "overdue").length;
-  const soon = results.filter((r) => r.status === "soon").length;
+  function saveToGarage() {
+    setSaveError(null);
+    const count = data.vehicles.length;
+    const id = newId();
+    try {
+      const ok = update((d) =>
+        addVehicle(
+          d,
+          {
+            name: count === 0 ? "我的機車" : `我的機車 ${count + 1}`,
+            vehicleType: form.vehicleType,
+            currentKm: parseKm(form.currentKm),
+            baseKm: parseKm(form.lastKm),
+            baseDate: form.lastDate,
+          },
+          id,
+          todayString(),
+        ),
+      );
+      if (!ok) {
+        setSaveError("瀏覽器無法儲存資料，請確認不是無痕模式");
+        return;
+      }
+      void navigate({ to: "/garage/$vehicleId", params: { vehicleId: id } });
+    } catch (err) {
+      setSaveError(err instanceof GarageInputError ? err.message : "儲存失敗，請稍後再試");
+    }
+  }
 
   return (
     <section className="mt-8" aria-live="polite">
       <h2 className="text-xl font-bold">試算結果</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {overdue > 0 || soon > 0
-          ? `${overdue} 項已到期、${soon} 項快到了，依急迫程度排序。`
-          : "目前各項目都還在保養週期內。"}
+      <p className="mt-1 text-sm text-muted-foreground">{scheduleSummary(results)}</p>
+
+      <div className="mt-4">
+        <ScheduleList results={results} />
+      </div>
+
+      <button
+        type="button"
+        onClick={saveToGarage}
+        className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-lg font-bold text-primary-foreground"
+      >
+        <Warehouse className="size-5" aria-hidden />
+        存進我的車庫
+      </button>
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        存進車庫後，可以記錄每次保養、更新里程，管理多台車。
       </p>
-
-      <ul className="mt-4 space-y-3">
-        {results.map((r) => {
-          const style = STATUS_STYLE[r.status];
-          const pct = Math.min(r.progress, 1) * 100;
-          return (
-            <li key={r.item.id} className="rounded-xl border border-border bg-card p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-lg font-bold">{r.item.name}</p>
-                <span className={cn("rounded-full px-3 py-1 text-xs font-bold", style.badge)}>
-                  {style.label}
-                </span>
-              </div>
-
-              <div
-                className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(pct)}
-                aria-label={`${r.item.name}週期已使用 ${Math.round(r.progress * 100)}%`}
-              >
-                <div
-                  className={cn("h-full rounded-full", style.bar)}
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-
-              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <dt className="text-muted-foreground">下次里程</dt>
-                  <dd className="font-gauge text-xl">{nf.format(r.dueKm)} km</dd>
-                  <dd
-                    className={cn(
-                      "text-xs",
-                      r.kmLeft <= 0 ? "text-destructive" : "text-muted-foreground",
-                    )}
-                  >
-                    {r.kmLeft > 0
-                      ? `還剩 ${nf.format(r.kmLeft)} km`
-                      : r.kmLeft === 0
-                        ? "剛好到達"
-                        : `已超過 ${nf.format(-r.kmLeft)} km`}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">下次日期</dt>
-                  <dd className="font-gauge text-xl">{r.dueDate.replace(/-/g, "/")}</dd>
-                  <dd
-                    className={cn(
-                      "text-xs",
-                      r.daysLeft <= 0 ? "text-destructive" : "text-muted-foreground",
-                    )}
-                  >
-                    {r.daysLeft > 0
-                      ? `還剩 ${r.daysLeft} 天`
-                      : r.daysLeft === 0
-                        ? "就是今天"
-                        : `已超過 ${-r.daysLeft} 天`}
-                  </dd>
-                </div>
-              </dl>
-              <p className="mt-2 text-xs text-muted-foreground">
-                目前以{r.triggeredBy === "km" ? "里程" : "時間"}較接近到期（每{" "}
-                {nf.format(r.item.intervalKm)} km 或 {r.item.intervalMonths} 個月，先到者為準）
-              </p>
-            </li>
-          );
-        })}
-      </ul>
+      {saveError && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {saveError}
+        </p>
+      )}
 
       <button
         type="button"
         disabled
-        className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-primary/40 text-base font-bold text-primary/70"
+        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-primary/30 text-sm font-bold text-primary/60"
       >
-        <BellRing className="size-5" aria-hidden />
+        <BellRing className="size-4" aria-hidden />
         登記到期提醒（即將推出）
       </button>
     </section>

@@ -19,6 +19,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
+import { Route as GarageIndexRouteImport } from './routes/garage/index'
+import { Route as GarageVehicleIdRouteImport } from './routes/garage/$vehicleId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +72,16 @@ const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
   path: '/articles/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GarageIndexRoute = GarageIndexRouteImport.update({
+  id: '/garage/',
+  path: '/garage/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GarageVehicleIdRoute = GarageVehicleIdRouteImport.update({
+  id: '/garage/$vehicleId',
+  path: '/garage/$vehicleId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -81,7 +93,9 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/garage/$vehicleId': typeof GarageVehicleIdRoute
   '/articles/': typeof ArticlesIndexRoute
+  '/garage/': typeof GarageIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -93,7 +107,9 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/garage/$vehicleId': typeof GarageVehicleIdRoute
   '/articles': typeof ArticlesIndexRoute
+  '/garage': typeof GarageIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,7 +122,9 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/garage/$vehicleId': typeof GarageVehicleIdRoute
   '/articles/': typeof ArticlesIndexRoute
+  '/garage/': typeof GarageIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -120,7 +138,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/articles/$slug'
+    | '/garage/$vehicleId'
     | '/articles/'
+    | '/garage/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -132,7 +152,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/articles/$slug'
+    | '/garage/$vehicleId'
     | '/articles'
+    | '/garage'
   id:
     | '__root__'
     | '/'
@@ -144,7 +166,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/articles/$slug'
+    | '/garage/$vehicleId'
     | '/articles/'
+    | '/garage/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -157,7 +181,9 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
+  GarageVehicleIdRoute: typeof GarageVehicleIdRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
+  GarageIndexRoute: typeof GarageIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +258,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/garage/': {
+      id: '/garage/'
+      path: '/garage'
+      fullPath: '/garage/'
+      preLoaderRoute: typeof GarageIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/garage/$vehicleId': {
+      id: '/garage/$vehicleId'
+      path: '/garage/$vehicleId'
+      fullPath: '/garage/$vehicleId'
+      preLoaderRoute: typeof GarageVehicleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -245,7 +285,9 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
+  GarageVehicleIdRoute: GarageVehicleIdRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
+  GarageIndexRoute: GarageIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

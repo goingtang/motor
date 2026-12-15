@@ -148,3 +148,12 @@ export function computeSchedule(
 export function todayString(now: Date = new Date()): string {
   return formatDate(now);
 }
+
+/** 試算結果的一句話摘要 */
+export function scheduleSummary(results: ScheduleResult[]): string {
+  const overdue = results.filter((r) => r.status === "overdue").length;
+  const soon = results.filter((r) => r.status === "soon").length;
+  return overdue > 0 || soon > 0
+    ? `${overdue} 項已到期、${soon} 項快到了，依急迫程度排序。`
+    : "目前各項目都還在保養週期內。";
+}
