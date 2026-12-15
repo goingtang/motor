@@ -1,29 +1,29 @@
-# Welcome to your Lovable project
+# 機車保養提醒
 
-This project was built with [Lovable](https://lovable.dev).
+輸入目前里程與上次保養，依「里程或月數，先到者為準」算出機油、齒輪油、空濾、火星塞、皮帶、煞車油的下次保養時間；「我的車庫」可管理多台車的保養紀錄。所有資料只存在使用者的瀏覽器。
 
-## Build with Lovable
+網站：https://goingtang.github.io/motor/
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## 開發
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev      # 本機開發
+bun run test     # 單元測試
 ```
 
-## Built with
+## 部署（GitHub Pages）
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+推送到 `main` 後，GitHub Actions（`.github/workflows/deploy-pages.yml`）會執行測試、把所有頁面預先渲染成靜態 HTML，並發布到 GitHub Pages。
+
+本機產生同樣的靜態檔：
+
+```sh
+bun run build:pages   # 輸出到 dist/client，預設子路徑 /motor/
+```
+
+`/garage/<車輛 id>` 這類網址沒有對應的 HTML 檔，由 `404.html`（SPA 外殼）在瀏覽器端載入。
+
+## 技術
+
+TanStack Start、React、TypeScript、Tailwind CSS
