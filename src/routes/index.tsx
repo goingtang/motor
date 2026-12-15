@@ -23,6 +23,7 @@ import {
   type ScheduleResult,
   type VehicleType,
 } from "@/lib/maintenance";
+import { SiteFooter, SiteHeader } from "@/components/site-layout";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -160,14 +161,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-3">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Wrench className="size-5" aria-hidden />
-          </span>
-          <span className="text-lg font-bold tracking-wide">機車保養提醒</span>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto max-w-2xl px-4 pb-16">
         <section className="pt-8 pb-6">
@@ -362,11 +356,8 @@ function Index() {
             />
           </div>
         </section>
-
-        <footer className="mt-12 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
-          試算使用通用參考間隔，實際保養週期依車款、騎乘習慣與原廠車主手冊而定，結果僅供參考。輸入資料只存在你的瀏覽器中。
-        </footer>
       </main>
+      <SiteFooter />
     </div>
   );
 }
