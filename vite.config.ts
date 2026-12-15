@@ -9,10 +9,28 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
-  },
-});
+/*
+ * GitHub Pages 靜態版：`bun run build:pages`（設定 PAGES_BASE，例如 /motor/）。
+ * 所有頁面預先渲染成 HTML，另外輸出 SPA 外殼給 404.html，
+ * 讓 /garage/<id> 這類只存在瀏覽器資料中的網址也能開啟。
+ */
+const pagesBase = process.env["PAGES_BASE"];
+
+export default defineConfig(
+  pagesBase
+    ? {
+        vite: { base: pagesBase },
+        nitro: false,
+        tanstackStart: {
+          spa: { enabled: true },
+          prerender: { enabled: true, crawlLinks: true, failOnError: true },
+        },
+      }
+    : {
+        tanstackStart: {
+          // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+          // nitro/vite builds from this
+          server: { entry: "server" },
+        },
+      },
+);
