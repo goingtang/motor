@@ -10,7 +10,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 /*
- * GitHub Pages 靜態版：`bun run build:pages`（設定 PAGES_BASE，例如 /motor/）。
+ * GitHub Pages 靜態版：`bun run build:pages`（PAGES_BASE 預設為 /，自訂網域 motor.letsfei.com）。
  * 所有頁面預先渲染成 HTML，另外輸出 SPA 外殼給 404.html，
  * 讓 /garage/<id> 這類只存在瀏覽器資料中的網址也能開啟。
  */
@@ -22,7 +22,8 @@ export default defineConfig(
         vite: { base: pagesBase },
         nitro: false,
         tanstackStart: {
-          spa: { enabled: true },
+          // 外殼用帶查詢字串的路徑產生，避免和首頁「/」撞名而漏掉首頁 index.html
+          spa: { enabled: true, maskPath: "/?spa-shell" },
           prerender: { enabled: true, crawlLinks: true, failOnError: true },
         },
       }

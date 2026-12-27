@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  BellRing,
   Bike,
   ChevronDown,
   ExternalLink,
@@ -26,10 +25,11 @@ import {
   type VehicleType,
 } from "@/lib/maintenance";
 import { Field, VehicleButton } from "@/components/form-fields";
-import { ScheduleList } from "@/components/schedule-list";
+import { CalendarButton, ScheduleList } from "@/components/schedule-list";
 import { SiteFooter, SiteHeader } from "@/components/site-layout";
-import { GarageInputError, addVehicle } from "@/lib/garage";
+import { GarageInputError, addVehicle, setIntervals, type IntervalOverrides } from "@/lib/garage";
 import { newId, useGarage } from "@/lib/garage-store";
+import { CALC_STORAGE_KEY } from "@/lib/storage-keys";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -50,8 +50,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const STORAGE_KEY = "motor-calc-v1";
 
 interface ItemOverride {
   lastKm: string;
@@ -94,7 +92,7 @@ function Index() {
   // 讀取上次輸入（只在瀏覽器端）
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(CALC_STORAGE_KEY);
       if (raw) setForm({ ...initialState(), ...(JSON.parse(raw) as Partial<FormState>) });
     } catch {
       // 忽略壞掉的暫存
@@ -152,7 +150,7 @@ function Index() {
       const r = computeSchedule(customItems, lastServices, fallback, currentKm, today);
       setResults(r);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
+        localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(form));
       } catch {
         // 無痕模式等情況無法儲存，不影響試算
       }
@@ -368,6 +366,24 @@ function Index() {
   );
 }
 
+/** 試算時改過的保養間隔，存進車庫時一併帶過去 */
+function intervalsFromResults(
+  results: ScheduleResult[],
+  vehicleType: VehicleType,
+): IntervalOverrides {
+  const out: IntervalOverrides = {};
+  for (const r of results) {
+    const generic = GENERIC_ITEMS[vehicleType].find((i) => i.id === r.item.id);
+    if (
+      generic &&
+      (generic.intervalKm !== r.item.intervalKm || generic.intervalMonths !== r.item.intervalMonths)
+    ) {
+      out[r.item.id] = { km: r.item.intervalKm, months: r.item.intervalMonths };
+    }
+  }
+  return out;
+}
+
 function Results({ results, form }: { results: ScheduleResult[]; form: FormState }) {
   const { data, update } = useGarage();
   const navigate = useNavigate();
@@ -379,17 +395,21 @@ function Results({ results, form }: { results: ScheduleResult[]; form: FormState
     const id = newId();
     try {
       const ok = update((d) =>
-        addVehicle(
-          d,
-          {
-            name: count === 0 ? "我的機車" : `我的機車 ${count + 1}`,
-            vehicleType: form.vehicleType,
-            currentKm: parseKm(form.currentKm),
-            baseKm: parseKm(form.lastKm),
-            baseDate: form.lastDate,
-          },
+        setIntervals(
+          addVehicle(
+            d,
+            {
+              name: count === 0 ? "我的機車" : `我的機車 ${count + 1}`,
+              vehicleType: form.vehicleType,
+              currentKm: parseKm(form.currentKm),
+              baseKm: parseKm(form.lastKm),
+              baseDate: form.lastDate,
+            },
+            id,
+            todayString(),
+          ),
           id,
-          todayString(),
+          intervalsFromResults(results, form.vehicleType),
         ),
       );
       if (!ok) {
@@ -428,14 +448,14 @@ function Results({ results, form }: { results: ScheduleResult[]; form: FormState
         </p>
       )}
 
-      <button
-        type="button"
-        disabled
-        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-primary/30 text-sm font-bold text-primary/60"
-      >
-        <BellRing className="size-4" aria-hidden />
-        登記到期提醒（即將推出）
-      </button>
+      <CalendarButton
+        className="mt-4"
+        results={results}
+        target={{ vehicleName: "我的機車", uidPrefix: "calc" }}
+      />
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        下載行事曆檔，打開後即可加入 Google 或 Apple 行事曆，到期前 7 天與前一天會提醒你。
+      </p>
     </section>
   );
 }

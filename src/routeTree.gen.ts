@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AntiFraudRouteImport } from './routes/anti-fraud'
 import { Route as CopyrightRouteImport } from './routes/copyright'
+import { Route as CostsRouteImport } from './routes/costs'
 import { Route as DataSourcesRouteImport } from './routes/data-sources'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as GuideRouteImport } from './routes/guide'
@@ -35,6 +36,11 @@ const AntiFraudRoute = AntiFraudRouteImport.update({
 const CopyrightRoute = CopyrightRouteImport.update({
   id: '/copyright',
   path: '/copyright',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CostsRoute = CostsRouteImport.update({
+  id: '/costs',
+  path: '/costs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DataSourcesRoute = DataSourcesRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/anti-fraud': typeof AntiFraudRoute
   '/copyright': typeof CopyrightRoute
+  '/costs': typeof CostsRoute
   '/data-sources': typeof DataSourcesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/guide': typeof GuideRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/anti-fraud': typeof AntiFraudRoute
   '/copyright': typeof CopyrightRoute
+  '/costs': typeof CostsRoute
   '/data-sources': typeof DataSourcesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/guide': typeof GuideRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/anti-fraud': typeof AntiFraudRoute
   '/copyright': typeof CopyrightRoute
+  '/costs': typeof CostsRoute
   '/data-sources': typeof DataSourcesRoute
   '/disclaimer': typeof DisclaimerRoute
   '/guide': typeof GuideRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/anti-fraud'
     | '/copyright'
+    | '/costs'
     | '/data-sources'
     | '/disclaimer'
     | '/guide'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/anti-fraud'
     | '/copyright'
+    | '/costs'
     | '/data-sources'
     | '/disclaimer'
     | '/guide'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/'
     | '/anti-fraud'
     | '/copyright'
+    | '/costs'
     | '/data-sources'
     | '/disclaimer'
     | '/guide'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AntiFraudRoute: typeof AntiFraudRoute
   CopyrightRoute: typeof CopyrightRoute
+  CostsRoute: typeof CostsRoute
   DataSourcesRoute: typeof DataSourcesRoute
   DisclaimerRoute: typeof DisclaimerRoute
   GuideRoute: typeof GuideRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/copyright'
       fullPath: '/copyright'
       preLoaderRoute: typeof CopyrightRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/costs': {
+      id: '/costs'
+      path: '/costs'
+      fullPath: '/costs'
+      preLoaderRoute: typeof CostsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/data-sources': {
@@ -279,6 +299,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AntiFraudRoute: AntiFraudRoute,
   CopyrightRoute: CopyrightRoute,
+  CostsRoute: CostsRoute,
   DataSourcesRoute: DataSourcesRoute,
   DisclaimerRoute: DisclaimerRoute,
   GuideRoute: GuideRoute,

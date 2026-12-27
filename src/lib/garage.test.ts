@@ -6,7 +6,12 @@ import {
   addRecord,
   addVehicle,
   lastServicesFromRecords,
+  makeBackup,
+  parseBackup,
   parseGarage,
+  setIntervals,
+  updateRecord,
+  updateVehicle,
   recordsOf,
   removeRecord,
   removeVehicle,
@@ -150,5 +155,90 @@ describe("parseGarage", () => {
   it("可讀回存入的資料", () => {
     const g = addRecord(withVehicle(), "v1", oilChange, "r1", TODAY);
     expect(parseGarage(JSON.stringify(g))).toEqual(g);
+  });
+});
+
+describe("編輯與自訂間隔", () => {
+  it("舊資料沒有 intervals 欄位時自動補空物件", () => {
+    const old = withVehicle();
+    const raw = JSON.parse(JSON.stringify(old));
+    delete raw.vehicles[0].intervals;
+    const parsed = parseGarage(JSON.stringify(raw));
+    expect(parsed.vehicles[0]!.intervals).toEqual({});
+  });
+
+  it("修改車名與起算點", () => {
+    const d = updateVehicle(
+      withVehicle(),
+      "v1",
+      { name: " 新名字 ", baseKm: 7000, baseDate: "2026-07-01" },
+      TODAY,
+    );
+    expect(d.vehicles[0]).toMatchObject({ name: "新名字", baseKm: 7000, baseDate: "2026-07-01" });
+  });
+
+  it("起算里程不可大於目前里程", () => {
+    expect(() =>
+      updateVehicle(
+        withVehicle(),
+        "v1",
+        { name: "x", baseKm: 13000, baseDate: "2026-07-01" },
+        TODAY,
+      ),
+    ).toThrow(GarageInputError);
+  });
+
+  it("自訂機油間隔後時程改用新值，空物件還原", () => {
+    const d = setIntervals(withVehicle(), "v1", { "engine-oil": { km: 2000, months: 6 } });
+    const oil = vehicleSchedule(d, d.vehicles[0]!, TODAY).find((r) => r.item.id === "engine-oil")!;
+    expect(oil.item.intervalKm).toBe(2000);
+    expect(oil.dueKm).toBe(8000);
+    const reset = setIntervals(d, "v1", {});
+    const oil2 = vehicleSchedule(reset, reset.vehicles[0]!, TODAY).find(
+      (r) => r.item.id === "engine-oil",
+    )!;
+    expect(oil2.item.intervalKm).toBe(1000);
+  });
+
+  it("不合理的間隔會被拒絕", () => {
+    expect(() => setIntervals(withVehicle(), "v1", { "engine-oil": { km: 0, months: 3 } })).toThrow(
+      GarageInputError,
+    );
+    expect(() =>
+      setIntervals(withVehicle(), "v1", { "engine-oil": { km: 1000, months: 1.5 } }),
+    ).toThrow(GarageInputError);
+  });
+
+  it("修改紀錄：內容更新，里程較高時自動更新目前里程", () => {
+    const d = addRecord(withVehicle(), "v1", oilChange, "r1", TODAY);
+    const e = updateRecord(d, "r1", { ...oilChange, km: 12500, cost: 400 }, TODAY);
+    expect(e.records).toHaveLength(1);
+    expect(e.records[0]).toMatchObject({ id: "r1", km: 12500, cost: 400 });
+    expect(e.vehicles[0]!.currentKm).toBe(12500);
+  });
+
+  it("修改不存在的紀錄會丟錯", () => {
+    expect(() => updateRecord(withVehicle(), "nope", oilChange, TODAY)).toThrow(GarageInputError);
+  });
+});
+
+describe("備份與還原", () => {
+  it("匯出後可完整還原", () => {
+    const d = addRecord(withVehicle(), "v1", oilChange, "r1", TODAY);
+    const backup = makeBackup(d, { calc: { km: "1" } }, new Date("2026-12-15T00:00:00Z"));
+    const restored = parseBackup(JSON.stringify(backup));
+    expect(restored.garage).toEqual(d);
+    expect(restored.calc).toEqual({ km: "1" });
+  });
+
+  it("不是 JSON 或不是本站格式時丟錯", () => {
+    expect(() => parseBackup("hello")).toThrow(GarageInputError);
+    expect(() => parseBackup(JSON.stringify({ app: "other" }))).toThrow(GarageInputError);
+  });
+
+  it("紀錄對不到車時丟錯", () => {
+    const d = addRecord(withVehicle(), "v1", oilChange, "r1", TODAY);
+    const backup = makeBackup({ ...d, vehicles: [] }, {}, new Date());
+    expect(() => parseBackup(JSON.stringify(backup))).toThrow(/不一致/);
   });
 });
