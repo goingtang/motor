@@ -19,6 +19,7 @@ const nf = new Intl.NumberFormat("zh-TW");
 
 const PAGES = [
   { label: "使用手冊", to: "/guide", date: UPDATED.guide },
+  { label: "養車成本", to: "/costs", date: UPDATED.costs },
   { label: "隱私權政策", to: "/privacy", date: UPDATED.privacy },
   { label: "服務條款與著作權", to: "/terms", date: UPDATED.terms },
   { label: "著作權聲明", to: "/copyright", date: UPDATED.copyright },
@@ -61,6 +62,16 @@ function DataSourcesPage() {
             <td>你自行輸入，存在你的瀏覽器</td>
             <td>你新增或修改時立即儲存</td>
           </tr>
+          <tr>
+            <td>自訂保養間隔</td>
+            <td>你自行輸入（建議依原廠車主手冊）</td>
+            <td>你按下「儲存間隔」時</td>
+          </tr>
+          <tr>
+            <td>油價、電價、保險費、稅費等金額</td>
+            <td>你自行輸入；本站不提供價格資料</td>
+            <td>你輸入時立即計算</td>
+          </tr>
           {latestArticle && (
             <tr>
               <td>專欄文章</td>
@@ -93,6 +104,18 @@ function DataSourcesPage() {
         <li>
           比例達 100% 為「已到期」，達 {Math.round(SOON_THRESHOLD * 100)}%
           為「快到了」，其餘為「正常」。
+        </li>
+        <li>
+          行事曆提醒日期：以「上次更換到今天的平均每日里程」推估騎到下次保養里程的日期，與下次保養日期取較早者；距上次更換未滿
+          7 天或期間沒有騎乘時，直接使用下次保養日期；已到期的項目提醒設在今天。
+        </li>
+        <li>
+          養車成本：油錢 = 每月里程 ÷ 油耗 × 油價；電費 = 每月里程 ÷ 每度電可跑里程 ×
+          電價；保險與稅費的年繳金額 ÷ 12。
+        </li>
+        <li>
+          車庫帶入的每月保養費 = 有填金額的保養紀錄總和 ÷
+          最早一筆紀錄到今天的月數（不足一個月以一個月計）。
         </li>
       </ul>
 

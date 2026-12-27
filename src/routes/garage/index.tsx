@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Fuel, Plus, Warehouse, Zap } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { BackupPanel } from "@/components/backup-panel";
 import { Field, VehicleButton } from "@/components/form-fields";
 import { SiteShell } from "@/components/site-layout";
 import { GarageInputError, addVehicle, vehicleSchedule } from "@/lib/garage";
@@ -121,8 +122,10 @@ function GaragePage() {
             </button>
           ))}
 
-        <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-          車庫資料只存在這台裝置的瀏覽器中，不會上傳到本站。清除瀏覽器資料或換裝置後，資料不會保留。
+        {ready && <BackupPanel />}
+
+        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+          車庫資料只存在這台裝置的瀏覽器中，不會上傳到本站。清除瀏覽器資料或換裝置前，請先下載備份。
         </p>
       </main>
     </SiteShell>

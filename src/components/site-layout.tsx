@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { InstallButton } from "@/components/install-button";
 import { FOOTER_LINKS, SITE_NAME, formatTwDate } from "@/content/site";
 
 export function SiteHeader() {
@@ -23,6 +24,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-border">
       <div className="mx-auto max-w-2xl px-4 py-8 text-sm">
+        <InstallButton />
         <nav aria-label="網站資訊" className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
           {FOOTER_LINKS.map((l) => (
             <Link key={l.to} to={l.to} className="text-muted-foreground hover:text-primary">

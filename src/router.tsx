@@ -9,7 +9,7 @@ export const getRouter = () => {
   const router = createRouter({
     routeTree,
     context: { queryClient },
-    // GitHub Pages 版本部署在子路徑（例如 /motor/），由 vite 的 base 決定
+    // 網站路徑由 vite 的 base 決定（自訂網域為 /，也可用 PAGES_BASE 改成子路徑）
     basepath: import.meta.env.BASE_URL,
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.

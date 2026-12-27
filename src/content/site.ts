@@ -3,17 +3,19 @@ export const SITE_NAME = "機車保養提醒";
 /** 各說明頁與資料的最後更新日期 */
 export const UPDATED = {
   intervals: "2026-12-15",
-  guide: "2026-12-15",
-  privacy: "2026-12-15",
+  guide: "2026-12-27",
+  privacy: "2026-12-27",
   terms: "2026-12-15",
   copyright: "2026-12-15",
   disclaimer: "2026-12-15",
   antiFraud: "2026-12-15",
-  dataSources: "2026-12-15",
+  dataSources: "2026-12-27",
+  costs: "2026-12-27",
 } as const;
 
 export const FOOTER_LINKS = [
   { to: "/garage", label: "我的車庫" },
+  { to: "/costs", label: "養車成本" },
   { to: "/guide", label: "使用手冊" },
   { to: "/articles", label: "專欄" },
   { to: "/data-sources", label: "資料來源與更新時間" },

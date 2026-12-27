@@ -31,7 +31,8 @@ jobs:
       - name: 建置靜態網站
         run: bun run build:pages
         env:
-          PAGES_BASE: /${{ github.event.repository.name }}/
+          # 自訂網域 motor.letsfei.com，網站放在根目錄
+          PAGES_BASE: /
 
       - uses: actions/configure-pages@v6
 

@@ -1,4 +1,4 @@
-import { addMonths, differenceInCalendarDays, isValid, parseISO } from "date-fns";
+import { addDays, addMonths, differenceInCalendarDays, isValid, parseISO } from "date-fns";
 
 export type VehicleType = "fuel" | "electric";
 
@@ -55,6 +55,10 @@ export interface ScheduleResult {
   /** 0 以上；1 代表剛好到期 */
   progress: number;
   status: ServiceStatus;
+  /** 計算所依據的上次更換 */
+  last: LastService;
+  /** 目前里程（計算當下） */
+  currentKm: number;
 }
 
 /** 已用比例達此值即視為「即將到期」 */
@@ -129,6 +133,8 @@ export function computeItem(
     triggeredBy,
     progress,
     status,
+    last: { km: last.km, date: last.date },
+    currentKm,
   };
 }
 
@@ -156,4 +162,34 @@ export function scheduleSummary(results: ScheduleResult[]): string {
   return overdue > 0 || soon > 0
     ? `${overdue} 項已到期、${soon} 項快到了，依急迫程度排序。`
     : "目前各項目都還在保養週期內。";
+}
+
+/** 推估平均騎乘里程時，至少需要的天數，避免剛保養完就用極少的資料推估 */
+const MIN_PACE_DAYS = 7;
+
+export interface DueEstimate {
+  /** YYYY-MM-DD */
+  date: string;
+  /** overdue：已到期，提醒設在今天；km：依騎乘里程推估先到；time：依月數到期 */
+  basis: "overdue" | "km" | "time";
+  /** 推估使用的平均每日里程（basis 為 km 時才有） */
+  kmPerDay?: number;
+}
+
+/**
+ * 推估「實際」要保養的日期，供行事曆提醒使用：
+ * 依上次更換到今天的平均每日里程，推估何時會騎到到期里程，
+ * 與月數到期日取較早者。資料不足（未滿 7 天或沒騎）時用月數到期日。
+ */
+export function estimateDueDate(r: ScheduleResult, today: string): DueEstimate {
+  if (r.status === "overdue") return { date: today, basis: "overdue" };
+  const todayDate = parseISO(today);
+  const days = differenceInCalendarDays(todayDate, parseISO(r.last.date));
+  const km = r.currentKm - r.last.km;
+  if (days >= MIN_PACE_DAYS && km > 0) {
+    const kmPerDay = km / days;
+    const kmDate = formatDate(addDays(todayDate, Math.ceil(r.kmLeft / kmPerDay)));
+    if (kmDate < r.dueDate) return { date: kmDate, basis: "km", kmPerDay };
+  }
+  return { date: r.dueDate, basis: "time" };
 }
